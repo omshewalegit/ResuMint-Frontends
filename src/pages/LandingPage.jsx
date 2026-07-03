@@ -1138,8 +1138,8 @@ const CSS = `
 /* ══ MOBILE RESPONSIVE FIX ══ */
 .lp-headline {
   font-size: clamp(2rem, 9vw, 6rem);
-  overflow-wrap: break-word;
-  word-break: break-word;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
 .lp-sub {
