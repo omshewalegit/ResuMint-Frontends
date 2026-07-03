@@ -1473,10 +1473,18 @@ img, svg, video, canvas {
 
 /* Anything that could overflow horizontally on tiny screens gets
    permission to wrap instead of forcing a scrollbar. */
-.lp-headline, .lp-sub, .lp-section-h, .lp-section-sub,
+.lp-sub, .lp-section-h, .lp-section-sub,
 .lp-cta-h, .lp-cta-p, .lp-card-name, .lp-feat-desc, .lp-feat-title {
   overflow-wrap: break-word;
   word-break: break-word;
+}
+
+/* Headline is set separately — words must NOT break mid-word
+   (e.g. "Resumes" splitting into "Resume" + "s"). Whole words wrap
+   to the next line instead. */
+.lp-headline {
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
 /* Ultra-wide desktops (32"+ monitors): cap content width so lines
