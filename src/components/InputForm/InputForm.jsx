@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Sparkles, Loader2, Lightbulb, ChevronRight } from "lucide-react";
+import { Sparkles, Loader2, Lightbulb, ChevronRight, Briefcase, ToggleLeft, ToggleRight } from "lucide-react";
 import "./InputForm.css";
 
 const SAMPLES = [
@@ -42,14 +42,18 @@ const TIPS = [
   "Add your educational background",
 ];
 
-export default function InputForm({ onGenerate, isLoading }) {
+export default function InputForm({ onGenerate, onGenerateForJob, isLoading }) {
   const [description, setDescription] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
+  const [jobMode, setJobMode] = useState(false);
   const [activeSample, setActiveSample] = useState(null);
   const formRef = useRef(null);
   const charCount = description.length;
   const maxChars = 2000;
+  const jdCharCount = jobDescription.length;
+  const jdMaxChars = 3000;
 
-  // Mouse spotlight effect on card (from LP feature cards)
+  // Mouse spotlight effect on card
   useEffect(() => {
     const card = formRef.current;
     if (!card) return;
@@ -75,7 +79,11 @@ export default function InputForm({ onGenerate, isLoading }) {
 
   const handleSubmit = () => {
     if (!description.trim() || isLoading) return;
-    onGenerate(description.trim());
+    if (jobMode && jobDescription.trim() && onGenerateForJob) {
+      onGenerateForJob(description.trim(), jobDescription.trim());
+    } else {
+      onGenerate(description.trim());
+    }
   };
 
   return (
@@ -126,6 +134,46 @@ export default function InputForm({ onGenerate, isLoading }) {
         </div>
       </div>
 
+      {/* ── Job Description Toggle ── */}
+      <div className="if-jd-toggle" onClick={() => setJobMode((v) => !v)}>
+        <div className={`if-jd-toggle-switch ${jobMode ? "active" : ""}`}>
+          {jobMode ? <ToggleRight size={18} /> : <ToggleLeft size={18} />}
+        </div>
+        <div className="if-jd-toggle-text">
+          <span className="if-jd-toggle-label">
+            <Briefcase size={13} />
+            Tailor for a specific job
+          </span>
+          <span className="if-jd-toggle-hint">
+            Paste a job description and AI will customize your resume to match
+          </span>
+        </div>
+      </div>
+
+      {jobMode && (
+        <div className="if-jd-section">
+          <label className="if-jd-label">Job Description</label>
+          <div className="textarea-wrapper">
+            <textarea
+              className="description-textarea if-jd-textarea"
+              placeholder="Paste the job description here… AI will tailor your resume's skills, summary, and experience to match this role."
+              value={jobDescription}
+              onChange={(e) => {
+                if (e.target.value.length <= jdMaxChars)
+                  setJobDescription(e.target.value);
+              }}
+              rows={6}
+              disabled={isLoading}
+            />
+            <div
+              className={`char-count ${jdCharCount > jdMaxChars * 0.9 ? "warn" : ""}`}
+            >
+              {jdCharCount}/{jdMaxChars}
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="form-tips">
         <p className="tips-label">
           <Lightbulb size={13} strokeWidth={1.8} />
@@ -149,6 +197,10 @@ export default function InputForm({ onGenerate, isLoading }) {
         {isLoading ? (
           <>
             <Loader2 size={18} className="spin" /> Generating Resume...
+          </>
+        ) : jobMode && jobDescription.trim() ? (
+          <>
+            <Briefcase size={18} /> Generate Job-Tailored Resume
           </>
         ) : (
           <>

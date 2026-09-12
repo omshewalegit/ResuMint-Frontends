@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   AlertTriangle,
+  Sparkles,
 } from "lucide-react";
 import "./ResumeForm.css";
 
@@ -379,7 +380,7 @@ const SKILL_KEYS = [
 // ═══════════════════════════════════════════════════
 // MAIN FORM
 // ═══════════════════════════════════════════════════
-export default function ResumeForm({ initialData, onSubmit, onBack }) {
+export default function ResumeForm({ initialData, onSubmit, onBack, onImproveSection }) {
   const [data, setData] = useState(initialData);
   const [confirm, setConfirm] = useState(null);
   const [activeSection, setActiveSection] = useState(0);
@@ -463,6 +464,30 @@ export default function ResumeForm({ initialData, onSubmit, onBack }) {
       ),
     }));
     setConfirm(null);
+  };
+
+  const handleAIImprove = async (sectionName, sectionContentKey, objIndex = null) => {
+    if (!onImproveSection) return;
+    
+    let content = "";
+    if (objIndex !== null) {
+      content = JSON.stringify(data[sectionName][objIndex]);
+    } else {
+      content = typeof data[sectionName] === "string" ? data[sectionName] : JSON.stringify(data[sectionName]);
+    }
+    
+    const result = await onImproveSection(sectionName, content, "");
+    if (result) {
+      if (objIndex !== null) {
+        setData((prev) => {
+          const next = structuredClone(prev);
+          next[sectionName][objIndex] = typeof result === "string" ? { ...next[sectionName][objIndex], [sectionContentKey]: result } : { ...next[sectionName][objIndex], ...result };
+          return next;
+        });
+      } else {
+        setField(sectionName, typeof result === "string" ? result : result[sectionContentKey] || result.content || result.summary || "");
+      }
+    }
   };
 
   const setSkillArray = (key, arr) =>
@@ -573,6 +598,16 @@ export default function ResumeForm({ initialData, onSubmit, onBack }) {
 
         {/* ── Summary ── */}
         <Section id="s-summary" heading="Summary" defaultOpen>
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "8px" }}>
+            <button
+              type="button"
+              className="rf-add-btn"
+              onClick={() => handleAIImprove("summary", "summary")}
+              style={{ color: "var(--cyan)" }}
+            >
+              <Sparkles size={13} /> Improve with AI
+            </button>
+          </div>
           <CountedTextarea
             rows={4}
             maxChars={600}
@@ -679,6 +714,16 @@ export default function ResumeForm({ initialData, onSubmit, onBack }) {
                   setResponsibilities("experience", i, e.target.value)
                 }
               />
+              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "12px" }}>
+                <button
+                  type="button"
+                  className="rf-add-btn"
+                  onClick={() => handleAIImprove("experience", "responsibilities", i)}
+                  style={{ color: "var(--cyan)" }}
+                >
+                  <Sparkles size={13} /> Improve with AI
+                </button>
+              </div>
             </ReorderCard>
           ))}
           <button
